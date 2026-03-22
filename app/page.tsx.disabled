@@ -1,0 +1,757 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { 
+  TrendingUp, TrendingDown, Brain, Zap, BarChart3, 
+  Target, Star, Check, ArrowRight, Users, Activity, 
+  PieChart, LineChart, Bell, Play
+} from "lucide-react";
+import { createChart, ColorType, AreaData, Time, IChartApi, AreaSeries } from "lightweight-charts";
+
+// Generate stock chart data
+function generateChartData(days: number = 90): AreaData[] {
+  const data: AreaData[] = [];
+  let price = 2100;
+  const now = new Date();
+  
+  for (let i = days; i >= 0; i--) {
+    const date = new Date(now);
+    date.setDate(date.getDate() - i);
+    const change = (Math.random() - 0.45) * 0.02;
+    price = price * (1 + change);
+    data.push({
+      time: (date.getTime() / 1000) as Time,
+      value: price,
+    });
+  }
+  return data;
+}
+
+// NEPSE Ticker Data
+const tickerData = [
+  { symbol: "NEPAL", price: 2890.50, change: 2.34, up: true },
+  { symbol: "NABIL", price: 1245.00, change: -0.89, up: false },
+  { symbol: "NICBP", price: 456.20, change: 1.56, up: true },
+  { symbol: "HBL", price: 892.30, change: 0.45, up: true },
+  { symbol: "SCB", price: 678.90, change: -1.23, up: false },
+  { symbol: "MBL", price: 234.50, change: 3.12, up: true },
+  { symbol: "NIFRA", price: 567.80, change: 0.78, up: true },
+  { symbol: "KFL", price: 189.20, change: -2.34, up: false },
+];
+
+// Features data
+const features = [
+  {
+    title: "AI-Powered Signals",
+    description: "Advanced machine learning algorithms analyze market patterns to generate actionable trade signals with 87% accuracy.",
+    icon: Brain,
+    color: "from-purple-500 to-pink-500",
+  },
+  {
+    title: "Real-Time Data",
+    description: "Live NEPSE data streaming with millisecond latency. Never miss a trading opportunity again.",
+    icon: Activity,
+    color: "from-blue-500 to-cyan-500",
+  },
+  {
+    title: "Smart Portfolio",
+    description: "Track all your investments in one place with real-time P&L calculations and performance analytics.",
+    icon: PieChart,
+    color: "from-green-500 to-emerald-500",
+  },
+  {
+    title: "Market Screener",
+    description: "Filter and find the best stocks based on your criteria. Technical indicators, fundamentals, and more.",
+    icon: Target,
+    color: "from-orange-500 to-red-500",
+  },
+  {
+    title: "Price Alerts",
+    description: "Set custom alerts for price movements, volume spikes, and technical indicator crossovers.",
+    icon: Bell,
+    color: "from-yellow-500 to-amber-500",
+  },
+  {
+    title: "Advanced Charts",
+    description: "Professional-grade charting with 50+ technical indicators, drawing tools, and custom strategies.",
+    icon: LineChart,
+    color: "from-indigo-500 to-violet-500",
+  },
+];
+
+// Pricing plans
+const plans = [
+  {
+    name: "Starter",
+    price: "Free",
+    period: "forever",
+    description: "Perfect for beginners exploring the market",
+    features: [
+      "Real-time NEPSE data",
+      "Basic charts (10 indicators)",
+      "5 price alerts",
+      "Daily market summary",
+      "Email support",
+    ],
+    cta: "Get Started",
+    popular: false,
+  },
+  {
+    name: "Pro",
+    price: "Rs 2,999",
+    period: "/month",
+    description: "For serious traders who need an edge",
+    features: [
+      "Everything in Starter",
+      "AI trade signals",
+      "Unlimited price alerts",
+      "Advanced charts (50+ indicators)",
+      "Portfolio analytics",
+      "Market screener",
+      "Priority support",
+    ],
+    cta: "Start Pro Trial",
+    popular: true,
+  },
+  {
+    name: "Elite",
+    price: "Rs 7,999",
+    period: "/month",
+    description: "Full power for professional traders",
+    features: [
+      "Everything in Pro",
+      "Custom AI models",
+      "API access",
+      "White-label options",
+      "Dedicated account manager",
+      "Advanced backtesting",
+      "Strategy builder",
+    ],
+    cta: "Contact Sales",
+    popular: false,
+  },
+];
+
+// Testimonials
+const testimonials = [
+  {
+    name: "Rajesh Kumar",
+    role: "Portfolio Manager",
+    company: "Katmandu Capital",
+    image: "RK",
+    content: "Arthanandi's AI signals have transformed my trading. The accuracy and speed are unmatched in the Nepal market.",
+    rating: 5,
+  },
+  {
+    name: "Priya Sharma",
+    role: "Day Trader",
+    content: "The real-time data and advanced charts give me the edge I need. Worth every rupee of the Pro subscription.",
+    rating: 5,
+  },
+  {
+    name: "Amit Poudel",
+    role: "Investment Analyst",
+    company: "Nepal Investment Bank",
+    image: "AP",
+    content: "The portfolio tracking feature alone has saved me hours. Finally, a platform designed for Nepali traders.",
+    rating: 5,
+  },
+];
+
+// Stats
+const stats = [
+  { value: "50K+", label: "Active Traders", icon: Users },
+  { value: "Rs 2.5B+", label: "Trading Volume", icon: BarChart3 },
+  { value: "87%", label: "Signal Accuracy", icon: Target },
+  { value: "99.9%", label: "Uptime", icon: Zap },
+];
+
+export default function LandingPage() {
+  const [tickerOffset, setTickerOffset] = useState(0);
+  const [countersAnimated, setCountersAnimated] = useState(false);
+  const chartContainerRef = useRef<HTMLDivElement>(null);
+
+  // Animated ticker
+  useEffect(() => {
+    const tickerWidth = tickerData.length * 200;
+    const interval = setInterval(() => {
+      setTickerOffset((prev) => {
+        const newOffset = prev - 0.5;
+        if (Math.abs(newOffset) >= tickerWidth) return 0;
+        return newOffset;
+      });
+    }, 50);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Counter animation on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      const section = document.getElementById("stats");
+      if (section) {
+        const rect = section.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.8 && !countersAnimated) {
+          setCountersAnimated(true);
+        }
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [countersAnimated]);
+
+  // Chart initialization
+  useEffect(() => {
+    if (!chartContainerRef.current) return;
+
+    const chart = createChart(chartContainerRef.current, {
+      layout: {
+        background: { type: ColorType.Solid, color: "transparent" },
+        textColor: "#94a3b8",
+      },
+      grid: {
+        vertLines: { color: "rgba(255,255,255,0.05)" },
+        horzLines: { color: "rgba(255,255,255,0.05)" },
+      },
+      width: chartContainerRef.current.clientWidth,
+      height: 300,
+      timeScale: { borderVisible: false, timeVisible: true },
+      rightPriceScale: { borderVisible: false },
+    });
+
+    const areaSeries = chart.addSeries(AreaSeries, {
+      lineColor: "#00ddff",
+      topColor: "rgba(0, 221, 255, 0.4)",
+      bottomColor: "rgba(0, 221, 255, 0)",
+      lineWidth: 2,
+    });
+
+    areaSeries.setData(generateChartData(90));
+    chart.timeScale().fitContent();
+
+    const handleResize = () => {
+      if (chartContainerRef.current) {
+        chart.applyOptions({ width: chartContainerRef.current.clientWidth });
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      chart.remove();
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0f] text-white overflow-x-hidden">
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 right-0 z-50 glass border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-2">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#ff0022] to-[#00ddff] flex items-center justify-center">
+                <TrendingUp className="w-6 h-6" />
+              </div>
+              <span className="text-xl font-bold bg-gradient-to-r from-[#ff0022] to-[#00ddff] bg-clip-text text-transparent">
+                Arthanandi
+              </span>
+            </div>
+            <div className="hidden md:flex items-center gap-8">
+              <a href="#features" className="text-gray-300 hover:text-white transition-colors">Features</a>
+              <a href="#pricing" className="text-gray-300 hover:text-white transition-colors">Pricing</a>
+              <a href="#testimonials" className="text-gray-300 hover:text-white transition-colors">Testimonials</a>
+            </div>
+            <div className="flex items-center gap-4">
+              <button className="hidden sm:block text-gray-300 hover:text-white transition-colors">Sign In</button>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="bg-gradient-to-r from-[#ff0022] to-[#ff0022]/80 px-5 py-2 rounded-lg font-medium hover:shadow-lg hover:shadow-[#ff0022]/25 transition-all"
+              >
+                Get Started
+              </motion.button>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      {/* NEPSE Ticker */}
+      <div className="fixed top-16 left-0 right-0 z-40 bg-black/80 backdrop-blur-md border-b border-white/5 overflow-hidden">
+        <motion.div
+          className="flex items-center gap-8 py-2 whitespace-nowrap"
+          animate={{ x: [tickerOffset, tickerOffset + 200] }}
+          transition={{ repeat: Infinity, duration: 20, ease: "linear" }}
+        >
+          {[...tickerData, ...tickerData].map((stock, i) => (
+            <div key={i} className="flex items-center gap-3 px-4">
+              <span className="font-semibold text-white">{stock.symbol}</span>
+              <span className="text-gray-400">Rs {stock.price.toFixed(2)}</span>
+              <span className={`flex items-center gap-1 ${stock.up ? 'text-green-400' : 'text-red-400'}`}>
+                {stock.up ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                {Math.abs(stock.change)}%
+              </span>
+            </div>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0a0a0f] via-[#0f0f1a] to-[#0a0a0f]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-[#00ddff]/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-[#ff0022]/5 rounded-full blur-3xl" />
+        
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            {/* Hero Content */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2, duration: 0.5 }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6"
+              >
+                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                <span className="text-sm text-gray-300">Live NEPSE Data</span>
+              </motion.div>
+              
+              <h1 className="text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                Smart Trading
+                <br />
+                <span className="bg-gradient-to-r from-[#00ddff] to-[#00ff99] bg-clip-text text-transparent">
+                  Intelligence
+                </span>
+                <br />
+                for Nepal
+              </h1>
+              
+              <p className="text-xl text-gray-400 mb-8 max-w-lg">
+                Nepal&apos;s most powerful stock market platform. Real-time NEPSE data, 
+                AI-driven signals, and professional tools to maximize your returns.
+              </p>
+              
+              <div className="flex flex-wrap gap-4 mb-8">
+                <motion.button
+                  whileHover={{ scale: 1.05, boxShadow: "0 0 30px rgba(0, 221, 255, 0.4)" }}
+                  whileTap={{ scale: 0.95 }}
+                  className="group flex items-center gap-2 bg-gradient-to-r from-[#00ddff] to-[#00ff99] px-8 py-4 rounded-xl font-bold text-black"
+                >
+                  Start Free Trial
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </motion.button>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="flex items-center gap-2 px-8 py-4 rounded-xl font-medium border border-white/20 hover:bg-white/5 transition-all"
+                >
+                  <Play className="w-5 h-5" />
+                  Watch Demo
+                </motion.button>
+              </div>
+              
+              <div className="flex items-center gap-6 text-sm text-gray-500">
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-green-400" />
+                  <span>No credit card required</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-green-400" />
+                  <span>14-day free trial</span>
+                </div>
+              </div>
+            </motion.div>
+            
+            {/* Hero Chart */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="relative"
+            >
+              <div className="glass rounded-2xl border border-white/10 p-6 bg-white/5 backdrop-blur-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="text-lg font-semibold">NEPSE Index</h3>
+                    <p className="text-3xl font-bold text-[#00ddff]">2,847.32</p>
+                  </div>
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/20 text-green-400">
+                    <TrendingUp className="w-4 h-4" />
+                    <span>+2.34%</span>
+                  </div>
+                </div>
+                <div ref={chartContainerRef} className="w-full" />
+                <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/10">
+                  <div className="flex gap-4">
+                    {["1D", "1W", "1M", "3M", "1Y"].map((tf) => (
+                      <button
+                        key={tf}
+                        className={`text-sm px-3 py-1 rounded-lg transition-colors ${tf === "3M" ? "bg-white/10 text-white" : "text-gray-400 hover:text-white"}`}
+                      >
+                        {tf}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-gray-400">
+                    <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                    Live
+                  </div>
+                </div>
+              </div>
+              
+              {/* Floating cards */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8, duration: 0.5 }}
+                className="absolute -bottom-6 -left-6 glass rounded-xl border border-white/10 p-4 bg-white/5 backdrop-blur-xl"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                    <Brain className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-400">AI Signal</p>
+                    <p className="font-semibold text-green-400">BUY - NABIL</p>
+                  </div>
+                </div>
+              </motion.div>
+              
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1, duration: 0.5 }}
+                className="absolute -top-4 -right-4 glass rounded-xl border border-white/10 p-4 bg-white/5 backdrop-blur-xl"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
+                    <Zap className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-400">Accuracy</p>
+                    <p className="font-semibold text-[#00ddff]">87%</p>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section id="stats" className="py-16 bg-black/30 border-y border-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {stats.map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                viewport={{ once: true }}
+                className="text-center"
+              >
+                <div className="flex justify-center mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#00ddff]/20 to-[#00ddff]/5 flex items-center justify-center">
+                    <stat.icon className="w-6 h-6 text-[#00ddff]" />
+                  </div>
+                </div>
+                <motion.p
+                  className="text-4xl font-bold bg-gradient-to-r from-[#00ddff] to-[#00ff99] bg-clip-text text-transparent"
+                  initial={{ opacity: 0 }}
+                  animate={countersAnimated ? { opacity: 1 } : {}}
+                >
+                  {stat.value}
+                </motion.p>
+                <p className="text-gray-400 mt-1">{stat.label}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section id="features" className="py-24 relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl font-bold mb-4">
+              Everything You Need to{' '}
+              <span className="bg-gradient-to-r from-[#00ddff] to-[#00ff99] bg-clip-text text-transparent">
+                Trade Smarter
+              </span>
+            </h2>
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+              Professional-grade tools and AI-powered insights to give you an edge in the Nepal stock market.
+            </p>
+          </motion.div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feature, index) => (
+              <motion.div
+                key={feature.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                viewport={{ once: true }}
+                whileHover={{ y: -5 }}
+                className="group glass rounded-2xl border border-white/10 p-6 bg-white/5 backdrop-blur-xl hover:border-[#00ddff]/30 transition-all"
+              >
+                <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                  <feature.icon className="w-7 h-7" />
+                </div>
+                <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
+                <p className="text-gray-400">{feature.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Section */}
+      <section id="pricing" className="py-24 bg-black/30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl font-bold mb-4">
+              Simple, Transparent{' '}
+              <span className="bg-gradient-to-r from-[#ff0022] to-[#ff0022]/80 bg-clip-text text-transparent">
+                Pricing
+              </span>
+            </h2>
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+              Choose the plan that fits your trading style. Upgrade or downgrade anytime.
+            </p>
+          </motion.div>
+          
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {plans.map((plan, index) => (
+              <motion.div
+                key={plan.name}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                viewport={{ once: true }}
+                className={`relative glass rounded-2xl p-8 bg-white/5 backdrop-blur-xl border transition-all ${
+                  plan.popular 
+                    ? "border-[#ff0022] scale-105 shadow-xl shadow-[#ff0022]/10" 
+                    : "border-white/10 hover:border-white/20"
+                }`}
+              >
+                {plan.popular && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-gradient-to-r from-[#ff0022] to-[#ff0022]/80 text-sm font-medium">
+                    Most Popular
+                  </div>
+                )}
+                
+                <h3 className="text-2xl font-bold mb-2">{plan.name}</h3>
+                <div className="mb-4">
+                  <span className="text-4xl font-bold">{plan.price}</span>
+                  <span className="text-gray-400">{plan.period}</span>
+                </div>
+                <p className="text-gray-400 mb-6">{plan.description}</p>
+                
+                <ul className="space-y-3 mb-8">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-3">
+                      <Check className="w-5 h-5 text-green-400 flex-shrink-0" />
+                      <span className="text-gray-300">{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`w-full py-4 rounded-xl font-semibold transition-all ${
+                    plan.popular
+                      ? "bg-gradient-to-r from-[#ff0022] to-[#ff0022]/80 hover:shadow-lg hover:shadow-[#ff0022]/25"
+                      : "border border-white/20 hover:bg-white/5"
+                  }`}
+                >
+                  {plan.cta}
+                </motion.button>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section id="testimonials" className="py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-4xl font-bold mb-4">
+              Trusted by{' '}
+              <span className="bg-gradient-to-r from-[#00ddff] to-[#00ff99] bg-clip-text text-transparent">
+                Thousands
+              </span>
+            </h2>
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+              Join thousands of traders who trust Arthanandi for their investment decisions.
+            </p>
+          </motion.div>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            {testimonials.map((testimonial, index) => (
+              <motion.div
+                key={testimonial.name}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                viewport={{ once: true }}
+                className="glass rounded-2xl border border-white/10 p-6 bg-white/5 backdrop-blur-xl"
+              >
+                <div className="flex gap-1 mb-4">
+                  {[...Array(testimonial.rating)].map((_, i) => (
+                    <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                  ))}
+                </div>
+                <p className="text-gray-300 mb-6">&ldquo;{testimonial.content}&rdquo;</p>
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#00ddff] to-[#00ff99] flex items-center justify-center font-bold text-black">
+                    {testimonial.image || testimonial.name.split(" ").map(n => n[0]).join("")}
+                  </div>
+                  <div>
+                    <p className="font-semibold">{testimonial.name}</p>
+                    <p className="text-sm text-gray-400">{testimonial.role}{testimonial.company ? `, ${testimonial.company}` : ''}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#ff0022]/10 to-[#00ddff]/10" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#00ddff]/10 rounded-full blur-3xl" />
+        
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-4xl lg:text-5xl font-bold mb-6">
+              Ready to Transform Your{' '}
+              <span className="bg-gradient-to-r from-[#ff0022] to-[#00ddff] bg-clip-text text-transparent">
+                Trading?
+              </span>
+            </h2>
+            <p className="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
+              Join 50,000+ traders using Arthanandi to make smarter investment decisions. 
+              Start your 14-day free trial today.
+            </p>
+            
+            <div className="flex flex-wrap justify-center gap-4">
+              <motion.button
+                whileHover={{ scale: 1.05, boxShadow: "0 0 40px rgba(0, 221, 255, 0.4)" }}
+                whileTap={{ scale: 0.95 }}
+                className="group flex items-center gap-2 bg-gradient-to-r from-[#00ddff] to-[#00ff99] px-10 py-5 rounded-xl font-bold text-black text-lg"
+              >
+                Start Free Trial
+                <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+              </motion.button>
+            </div>
+            
+            <p className="mt-6 text-gray-500">
+              No credit card required • Cancel anytime • 14-day free trial
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-white/10 bg-black/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="grid md:grid-cols-5 gap-8 mb-12">
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#ff0022] to-[#00ddff] flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6" />
+                </div>
+                <span className="text-xl font-bold bg-gradient-to-r from-[#ff0022] to-[#00ddff] bg-clip-text text-transparent">
+                  Arthanandi
+                </span>
+              </div>
+              <p className="text-gray-400 mb-6 max-w-sm">
+                Nepal&apos;s most powerful stock market platform. Real-time NEPSE data, 
+                AI-driven signals, and professional tools for smarter trading.
+              </p>
+              <div className="flex gap-4">
+                {["Twitter", "Facebook", "LinkedIn", "Instagram"].map((social) => (
+                  <a
+                    key={social}
+                    href="#"
+                    className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-gray-400 hover:bg-white/10 hover:text-white transition-all"
+                  >
+                    <span className="sr-only">{social}</span>
+                    <div className="w-5 h-5 rounded-sm bg-current" />
+                  </a>
+                ))}
+              </div>
+            </div>
+            
+            <div>
+              <h4 className="font-semibold mb-4">Product</h4>
+              <ul className="space-y-3 text-gray-400">
+                <li><a href="#" className="hover:text-white transition-colors">Features</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Pricing</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">API</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Integrations</a></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h4 className="font-semibold mb-4">Company</h4>
+              <ul className="space-y-3 text-gray-400">
+                <li><a href="#" className="hover:text-white transition-colors">About</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Careers</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Contact</a></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h4 className="font-semibold mb-4">Legal</h4>
+              <ul className="space-y-3 text-gray-400">
+                <li><a href="#" className="hover:text-white transition-colors">Privacy</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Terms</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Security</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Disclosures</a></li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-gray-500 text-sm">
+              © {new Date().getFullYear()} Arthanandi. All rights reserved.
+            </p>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              <span>Systems operational</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

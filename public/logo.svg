@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Glow filters -->
+    <filter id="glowRed" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glowBlue" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glowGreen" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <linearGradient id="roadGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#ff0022;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#00ddff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00ff99;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="512" height="512" fill="#0a0a0f"/>
+  
+  <!-- Bato (Winding Road) - Left side -->
+  <path d="M 80 480 Q 120 400, 180 350 Q 240 300, 220 240 Q 200 180, 260 140 Q 320 100, 380 80" 
+        stroke="url(#roadGradient)" stroke-width="8" fill="none" 
+        stroke-linecap="round" filter="url(#glowBlue)"/>
+  
+  <!-- Road particles -->
+  <circle cx="100" cy="460" r="4" fill="#ff0022" filter="url(#glowRed)"/>
+  <circle cx="150" cy="380" r="3" fill="#00ddff" filter="url(#glowBlue)"/>
+  <circle cx="200" cy="320" r="4" fill="#00ff99" filter="url(#glowGreen)"/>
+  <circle cx="230" cy="260" r="3" fill="#ff0022" filter="url(#glowRed)"/>
+  <circle cx="280" cy="180" r="4" fill="#00ddff" filter="url(#glowBlue)"/>
+  <circle cx="340" cy="110" r="3" fill="#00ff99" filter="url(#glowGreen)"/>
+  
+  <!-- AI Claw (Lobster style) - Right side, emerging from road -->
+  <g transform="translate(340, 80)">
+    <!-- Main claw body -->
+    <ellipse cx="60" cy="60" rx="45" ry="35" fill="#0a0a0f" stroke="#00ddff" stroke-width="3" filter="url(#glowBlue)"/>
+    
+    <!-- Upper claw arm -->
+    <path d="M 30 45 Q 10 20, 5 5" stroke="#00ddff" stroke-width="6" fill="none" stroke-linecap="round" filter="url(#glowBlue)"/>
+    <path d="M 10 8 Q 0 -5, -5 -15" stroke="#ff0022" stroke-width="4" fill="none" stroke-linecap="round" filter="url(#glowRed)"/>
+    
+    <!-- Lower claw arm -->
+    <path d="M 30 75 Q 10 90, 5 105" stroke="#00ddff" stroke-width="6" fill="none" stroke-linecap="round" filter="url(#glowBlue)"/>
+    <path d="M 10 98 Q 0 110, -5 120" stroke="#ff0022" stroke-width="4" fill="none" stroke-linecap="round" filter="url(#glowRed)"/>
+    
+    <!-- Claw tips -->
+    <circle cx="-8" cy="-18" r="5" fill="#ff0022" filter="url(#glowRed)"/>
+    <circle cx="-8" cy="123" r="5" fill="#ff0022" filter="url(#glowRed)"/>
+    
+    <!-- Neural network veins inside claw -->
+    <path d="M 60 40 L 80 30 L 95 20" stroke="#00ff99" stroke-width="2" fill="none" opacity="0.8"/>
+    <path d="M 60 50 L 85 50 L 100 45" stroke="#00ff99" stroke-width="2" fill="none" opacity="0.8"/>
+    <path d="M 60 60 L 85 70 L 100 75" stroke="#00ff99" stroke-width="2" fill="none" opacity="0.8"/>
+    <path d="M 60 70 L 80 85 L 95 95" stroke="#00ff99" stroke-width="2" fill="none" opacity="0.8"/>
+    
+    <!-- Neural nodes -->
+    <circle cx="80" cy="30" r="3" fill="#00ff99" filter="url(#glowGreen)"/>
+    <circle cx="85" cy="50" r="3" fill="#00ff99" filter="url(#glowGreen)"/>
+    <circle cx="100" cy="45" r="2" fill="#00ff99" filter="url(#glowGreen)"/>
+    <circle cx="85" cy="70" r="3" fill="#00ff99" filter="url(#glowGreen)"/>
+    <circle cx="95" cy="75" r="2" fill="#00ff99" filter="url(#glowGreen)"/>
+  </g>
+  
+  <!-- Canadian Maple Leaf - Subtle detail near claw -->
+  <g transform="translate(420, 40) scale(0.3)">
+    <path d="M 50 0 L 55 20 L 75 15 L 60 30 L 65 50 L 50 40 L 35 50 L 40 30 L 25 15 L 45 20 Z" 
+          fill="#ff0022" opacity="0.9" filter="url(#glowRed)"/>
+  </g>
+  
+  <!-- Text: BATO -->
+  <text x="140" y="380" font-family="monospace" font-size="28" font-weight="bold" fill="#00ddff" filter="url(#glowBlue)" letter-spacing="4">BATO</text>
+  
+  <!-- Text: &amp; -->
+  <text x="230" y="380" font-family="monospace" font-size="24" fill="#ff0022" filter="url(#glowRed)">&amp;</text>
+  
+  <!-- Text: BAY -->
+  <text x="260" y="380" font-family="monospace" font-size="28" font-weight="bold" fill="#00ff99" filter="url(#glowGreen)" letter-spacing="4">BAY</text>
+</svg>
